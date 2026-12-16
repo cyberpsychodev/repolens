@@ -112,3 +112,35 @@ mod tests {
         assert!(g.names.len() > 100)
     }
 }
+impl Graph {
+    pub fn path(&self, start: usize, end: usize) -> Option<Vec<usize>> {
+        let mut parent = vec![None; self.names.len()];
+        let mut q = std::collections::VecDeque::from([start]);
+        parent[start] = Some(start);
+        while let Some(i) = q.pop_front() {
+            if i == end {
+                let mut path = vec![end];
+                let mut n = end;
+                while n != start {
+                    n = parent[n]?;
+                    path.push(n)
+                }
+                path.reverse();
+                return Some(path);
+            }
+            for &j in &self.deps[i] {
+                if parent[j].is_none() {
+                    parent[j] = Some(i);
+                    q.push_back(j)
+                }
+            }
+        }
+        None
+    }
+}
+#[test]
+fn shortest_path() {
+    let g = Graph::parse(SAMPLE).unwrap();
+    assert_eq!(g.path(0, 9), Some(vec![0, 9]));
+    assert_eq!(g.path(9, 0), None);
+}

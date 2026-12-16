@@ -2,9 +2,10 @@
 use repolens::*;
 const NAME: &str = "RepoLens";
 const BARS: [f32; 4] = [29., 14., 22., 10.];
-const ACC: Color32 = Color32::from_rgb(171, 155, 255);
+const ACC: Color32 = Color32::from_rgb(255, 168, 193);
 const BLUE: Color32 = Color32::from_rgb(88, 208, 246);
 struct App {
+    tools: Tools,
     g: Graph,
     id: usize,
     query: String,
@@ -15,6 +16,7 @@ struct App {
 impl Default for App {
     fn default() -> Self {
         Self {
+            tools: Tools::default(),
             g: Graph::parse(SAMPLE).unwrap(),
             id: 0,
             query: String::new(),
@@ -28,6 +30,7 @@ impl App {
     fn load(&mut self, p: &Path) {
         match read(p).and_then(|s| Graph::parse(&s)) {
             Ok(g) => {
+                self.tools = Tools::default();
                 self.id = g.root();
                 self.query.clear();
                 self.page = 0;
@@ -224,9 +227,9 @@ impl App {
 use eframe::egui::*;
 use std::path::Path;
 
-const BG: Color32 = Color32::from_rgb(13, 16, 24);
-const PANEL: Color32 = Color32::from_rgb(23, 29, 42);
-const SOFT: Color32 = Color32::from_rgb(160, 174, 198);
+const BG: Color32 = Color32::from_rgb(14, 13, 19);
+const PANEL: Color32 = Color32::from_rgb(26, 24, 34);
+const SOFT: Color32 = Color32::from_rgb(182, 174, 196);
 const WHITE: Color32 = Color32::from_rgb(235, 241, 252);
 
 fn button(ui: &mut Ui, name: &str, highlighted: bool) -> bool {
@@ -240,9 +243,9 @@ fn button(ui: &mut Ui, name: &str, highlighted: bool) -> bool {
         .fill(if highlighted {
             ACC
         } else {
-            Color32::from_rgb(40, 50, 70)
+            Color32::from_rgb(48, 44, 59)
         })
-        .corner_radius(7)
+        .corner_radius(18)
         .min_size(vec2(94., 34.)),
     )
     .clicked()
@@ -269,11 +272,15 @@ fn brand(ui: &mut Ui, tag: &str) {
         let rect = Rect::from_center_size(pos2(x + 4., r.center().y), vec2(5., *h));
         ui.painter().rect_filled(rect, 3, ACC);
     }
-    ui.label(RichText::new(NAME).size(26.).strong().color(WHITE));
-    sub(ui, tag);
+
+    sub(ui, tag.trim_start_matches(" / "));
 }
 fn panel() -> Frame {
-    Frame::new().inner_margin(18).fill(PANEL).corner_radius(12)
+    Frame::new()
+        .inner_margin(18)
+        .fill(PANEL)
+        .stroke(Stroke::new(1_f32, Color32::from_rgb(55, 50, 65)))
+        .corner_radius(16)
 }
 fn metrics(ui: &mut Ui, data: [(&str, String); 3]) {
     ui.columns(3, |cols| {
@@ -319,12 +326,23 @@ impl eframe::App for App {
             self.load(&p)
         }
         CentralPanel::default()
-            .frame(Frame::new().fill(BG).inner_margin(25))
+            .frame(Frame::new().fill(BG).inner_margin(18))
             .show(ctx, |ui| {
                 ui.spacing_mut().item_spacing = vec2(10., 8.);
                 ui.spacing_mut().button_padding = vec2(10., 6.);
                 ui.spacing_mut().interact_size.y = 26.;
-                self.draw(ui);
+                banner(ui, &mut self.tools.page);
+                ui.add_space(6.);
+                ScrollArea::vertical()
+                    .id_salt("workspace")
+                    .auto_shrink([false, true])
+                    .show(ui, |ui| {
+                        if self.tools.page == 0 {
+                            self.draw(ui)
+                        } else {
+                            self.tools(ui)
+                        }
+                    });
                 ui.add_space(6.);
                 ui.colored_label(ACC, &self.status);
             });
@@ -333,7 +351,7 @@ impl eframe::App for App {
 fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: ViewportBuilder::default()
-            .with_inner_size([1100., 770.])
+            .with_inner_size([1160., 973.])
             .with_min_inner_size([980., 730.])
             .with_drag_and_drop(true),
         ..Default::default()
@@ -344,12 +362,16 @@ fn main() -> eframe::Result {
         Box::new(|cc| {
             let mut v = Visuals::dark();
             v.override_text_color = Some(WHITE);
-            v.selection.bg_fill = Color32::from_rgb(46, 65, 86);
+            v.selection.bg_fill = Color32::from_rgb(75, 57, 83);
             v.widgets.inactive.bg_fill = Color32::from_rgb(36, 46, 65);
             cc.egui_ctx.set_visuals(v);
             let mut a = App::default();
             if let Some(p) = std::env::args_os().nth(1) {
-                a.load(p.as_ref())
+                match p.to_str() {
+                    Some("--analysis") => a.tools.page = 1,
+                    Some("--tools") => a.tools.page = 2,
+                    _ => a.load(p.as_ref()),
+                }
             }
             Ok(Box::new(a))
         }),
@@ -360,3 +382,5 @@ fn column(ui: &mut Ui, body: impl FnOnce(&mut Ui)) {
         ui.vertical(body);
     });
 }
+
+include!("studio.rs");

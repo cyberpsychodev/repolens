@@ -1,6 +1,6 @@
 [package]
 name = "repolens"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Explore Cargo.lock dependency graphs offline, inspect reverse dependencies and export Graphviz DOT."
 license = "MIT"
@@ -28,3 +28,4 @@ toml = "0.8"
 [profile.release]
 strip = true
 opt-level = 2
+

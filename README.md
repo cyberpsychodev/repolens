@@ -49,7 +49,7 @@ cargo test --locked
 ## Container
 
 ```sh
-docker run --rm ghcr.io/cyberpsychodev/repolens:v0.1.0
+docker run --rm ghcr.io/cyberpsychodev/repolens:v0.2.0
 ```
 
 The image runs the CLI on the bundled sample. Mount files read-only and pass the in-container path to analyze your own data.
@@ -59,3 +59,18 @@ The image runs the CLI on the bundled sample. Mount files read-only and pass the
 Include your OS, version and a small, sanitized reproduction when reporting a bug. Run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test` before opening a pull request.
 
 [MIT license](LICENSE) · Built by [cyberpsychodev](https://github.com/cyberpsychodev)
+
+## v0.2.0 · Audit · Path finder
+
+Use the desktop tabs or launch directly with [`--analysis`](docs/analysis.png) / [`--tools`](docs/tools.png).
+
+1. Rank by reverse dependencies
+2. Rank by direct imports
+3. Locate leaf crates
+4. Find workspace roots
+5. Filter repeated crate names
+6. Pin packages for the session
+7. Trace transitive dependents
+8. Find shortest import paths
+9. Copy a dependency chain
+10. Export the current audit as TSV
