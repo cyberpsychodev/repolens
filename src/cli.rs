@@ -1,4 +1,7 @@
 fn main() -> Result<(), String> {
+    if repolens::compare::cli()? {
+        return Ok(());
+    }
     let path = std::env::args_os()
         .nth(1)
         .ok_or("Usage: repolens-cli Cargo.lock > graph.dot")?;

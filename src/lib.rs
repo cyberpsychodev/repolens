@@ -144,3 +144,4 @@ fn shortest_path() {
     assert_eq!(g.path(0, 9), Some(vec![0, 9]));
     assert_eq!(g.path(9, 0), None);
 }
+pub mod compare;
