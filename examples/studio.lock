@@ -1,0 +1,61 @@
+version = 4
+
+[[package]]
+name = "studio"
+version = "1.0.0"
+dependencies = ["engine","parser","canvas","session","math"]
+
+[[package]]
+name = "engine"
+version = "1.0.0"
+dependencies = ["math","scheduler","cache"]
+
+[[package]]
+name = "parser"
+version = "1.0.0"
+dependencies = ["syntax","cache"]
+
+[[package]]
+name = "canvas"
+version = "1.0.0"
+dependencies = ["math","renderer"]
+
+[[package]]
+name = "session"
+version = "1.0.0"
+dependencies = ["cache","scheduler"]
+
+[[package]]
+name = "renderer"
+version = "1.0.0"
+dependencies = ["math","buffers"]
+
+[[package]]
+name = "scheduler"
+version = "1.0.0"
+dependencies = ["math"]
+
+[[package]]
+name = "cache"
+version = "1.0.0"
+dependencies = ["hash"]
+
+[[package]]
+name = "syntax"
+version = "1.0.0"
+dependencies = []
+
+[[package]]
+name = "math"
+version = "1.0.0"
+dependencies = []
+
+[[package]]
+name = "buffers"
+version = "1.0.0"
+dependencies = []
+
+[[package]]
+name = "hash"
+version = "1.0.0"
+dependencies = []
