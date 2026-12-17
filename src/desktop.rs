@@ -31,6 +31,7 @@ impl App {
         match read(p).and_then(|s| Graph::parse(&s)) {
             Ok(g) => {
                 self.tools = Tools::default();
+                self.tools.view.right = 1;
                 self.id = g.root();
                 self.query.clear();
                 self.page = 0;
@@ -50,7 +51,11 @@ impl App {
             brand(ui, " /  CARGO GRAPH");
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if button(ui, "Open lockfile", true) {
-                    if let Some(p) = rfd::FileDialog::new().pick_file() {
+                    #[cfg(test)]
+                    let picked = Some(std::path::PathBuf::from("examples/studio.lock"));
+                    #[cfg(not(test))]
+                    let picked = rfd::FileDialog::new().pick_file();
+                    if let Some(p) = picked {
                         self.load(&p)
                     }
                 }
@@ -58,7 +63,8 @@ impl App {
                     save("dependencies.dot", &self.g.dot(), &mut self.status)
                 }
                 if button(ui, "Example", false) {
-                    *self = Self::default()
+                    *self = Self::default();
+                    self.tools.view.right = 1;
                 }
             });
         });
@@ -300,7 +306,11 @@ fn metrics(ui: &mut Ui, data: [(&str, String); 3]) {
     });
 }
 fn save(name: &str, contents: &str, status: &mut String) {
-    if let Some(path) = rfd::FileDialog::new().set_file_name(name).save_file() {
+    #[cfg(test)]
+    let dest = Some(std::env::temp_dir().join(format!("repolens-{}-{name}", std::process::id())));
+    #[cfg(not(test))]
+    let dest = rfd::FileDialog::new().set_file_name(name).save_file();
+    if let Some(path) = dest {
         *status = match std::fs::write(&path, contents) {
             Ok(_) => format!("Saved {}", path.display()),
             Err(e) => e.to_string(),
@@ -322,6 +332,11 @@ fn read(path: &Path) -> Result<String, String> {
 }
 impl eframe::App for App {
     fn update(&mut self, ctx: &Context, _: &mut eframe::Frame) {
+        self.screen(ctx)
+    }
+}
+impl App {
+    fn screen(&mut self, ctx: &Context) {
         if let Some(p) = ctx.input(|i| i.raw.dropped_files.first().and_then(|f| f.path.clone())) {
             self.load(&p)
         }
@@ -331,15 +346,7 @@ impl eframe::App for App {
                 ui.spacing_mut().item_spacing = vec2(10., 8.);
                 ui.spacing_mut().button_padding = vec2(10., 6.);
                 ui.spacing_mut().interact_size.y = 26.;
-                let prior = self.tools.page;
                 banner(ui, &mut self.tools.page);
-                if self.tools.page == 3
-                    && prior != 3
-                    && self.tools.view.left == 0
-                    && self.tools.view.right == 0
-                {
-                    self.tools.view.right = 1;
-                }
                 ui.add_space(6.);
                 ScrollArea::vertical()
                     .id_salt(("workspace", self.tools.page))
@@ -382,6 +389,7 @@ fn main() -> eframe::Result {
             v.widgets.inactive.bg_fill = Color32::from_rgb(39, 40, 52);
             cc.egui_ctx.set_visuals(v);
             let mut a = App::default();
+            a.tools.view.right = 1;
             if let Some(p) = std::env::args_os().nth(1) {
                 match p.to_str() {
                     Some("--compare") => {
@@ -404,3 +412,5 @@ fn column(ui: &mut Ui, body: impl FnOnce(&mut Ui)) {
 }
 
 include!("studio.rs");
+#[cfg(test)]
+mod journey;
